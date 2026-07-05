@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, Table, Alert, Button } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -9,24 +9,36 @@ const QRScanner = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [isProductScanned, setIsProductScanned] = useState(false);
   const navigate = useNavigate();
-  let qrScanner = null;
+  const qrScannerRef = useRef(null);
+
+  const handleScan = useCallback((result) => {
+    if (result) {
+      const productInfo = parseProductData(result);
+      if (productInfo) {
+        addProductToCart(productInfo);
+      } else {
+        setErrorMessage('Invalid QR data format. Please scan again.');
+      }
+    }
+  }, [addProductToCart]);
 
   useEffect(() => {
     const loadHtml5QrCode = async () => {
       const { Html5QrcodeScanner } = await import('html5-qrcode');
-      qrScanner = new Html5QrcodeScanner('reader', {
+      qrScannerRef.current = new Html5QrcodeScanner('reader', {
         qrbox: { width: 250, height: 250 },
         fps: 10,
       });
 
-      qrScanner.render(
-        (result) => {
-          if (!isProductScanned) {
-            handleScan(result);
-          }
-        },
+      qrScannerRef.current.render(
+        handleScan,
         (err) => {
-          console.error('QR Scanner Error:', err);
+          // Only show real errors, ignore NotFoundException (no QR code in frame)
+          if (err && !err.toString().includes('NotFoundException')) {
+            setErrorMessage('QR Scanner Error: ' + err);
+            console.error('QR Scanner Error:', err);
+          }
+          // Otherwise, do nothing (don't spam console or UI)
         }
       );
     };
@@ -34,22 +46,15 @@ const QRScanner = () => {
     loadHtml5QrCode();
 
     return () => {
-      if (qrScanner) {
-        qrScanner.clear();
+      if (qrScannerRef.current) {
+        qrScannerRef.current.clear().catch((e) => {
+          if (!e.message.includes('Cannot clear while scan is ongoing')) {
+            console.error(e);
+          }
+        });
       }
     };
-  }, [isProductScanned]);
-
-  const handleScan = (data) => {
-    if (data) {
-      const productInfo = parseProductData(data);
-      if (productInfo) {
-        addProductToCart(productInfo);
-      } else {
-        setErrorMessage('Invalid QR data format. Please scan again.');
-      }
-    }
-  };
+  }, [isProductScanned, handleScan]);
 
   const addProductToCart = (productInfo) => {
     const existingProductIndex = cart.findIndex(item => item.name === productInfo.name);

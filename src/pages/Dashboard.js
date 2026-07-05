@@ -124,20 +124,20 @@ const Dashboard = () => {
         };
     };
     
-    const calculateFrequentItemSets = (transactions, minSupport) => {
-        const itemCounts = {};
-        transactions.forEach((transaction) => {
-            const itemsInCart = transaction.cart.map(item => item.name);
-            const uniqueItems = new Set(itemsInCart);
-            uniqueItems.forEach(item => {
-                itemCounts[item] = (itemCounts[item] || 0) + 1;
-            });
-        });
+    // const calculateFrequentItemSets = (transactions, minSupport) => {
+    //     const itemCounts = {};
+    //     transactions.forEach((transaction) => {
+    //         const itemsInCart = transaction.cart.map(item => item.name);
+    //         const uniqueItems = new Set(itemsInCart);
+    //         uniqueItems.forEach(item => {
+    //             itemCounts[item] = (itemCounts[item] || 0) + 1;
+    //         });
+    //     });
 
-        return Object.entries(itemCounts)
-            .filter(([item, count]) => count >= minSupport)
-            .map(([item]) => item);
-    };
+    //     return Object.entries(itemCounts)
+    //         .filter(([item, count]) => count >= minSupport)
+    //         .map(([item]) => item);
+    // };
 
     const calculateAssociationRules = (transactions, minSupport, minConfidence) => {
         const itemCounts = {};

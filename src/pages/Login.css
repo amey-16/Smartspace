@@ -1,15 +1,12 @@
-/* src/components/Login.css */
+/* Additional styles for OTP input */
+.login-form-container .btn-submit {
+  margin-top: 10px;
+}
 
-  
-  .card {
-    transition: transform 0.2s;
-  }
-  
-  .card:hover {
-    transform: scale(1.05);
-  }
-  
-  .text-danger {
-    font-weight: bold;
-  }
-  
+.text-success {
+  color: #28a745;
+}
+
+.text-danger {
+  color: #dc3545;
+}

@@ -51,27 +51,22 @@ const Chatbox = () => {
                     // Calculate the total amount, items sold, and count of products
                     let totalAmount = 0;
                     let totalItemCount = 0; // To track total products sold
-                    let itemsSold = '';
     
                     data.forEach((payment) => {
                         // If the cart is already an object, use it directly; otherwise, parse it
                         const cartItems = typeof payment.cart === 'object' ? payment.cart : JSON.parse(payment.cart);
     
                         if (cartItems.length > 0) {
-                            const itemDetails = cartItems.map(cartItem => {
-                                const itemTotal = cartItem.price * cartItem.quantity;
-                                totalAmount += itemTotal;
-                                totalItemCount += cartItem.quantity; // Accumulate the total quantity sold
-                                return `${cartItem.name} (Quantity: ${cartItem.quantity}): ₹${itemTotal.toFixed(2)}`;
-                            }).join(', ');
-    
-                            itemsSold += itemDetails + ', ';
+                            // const itemDetails = cartItems.map(cartItem => {
+                            //     const itemTotal = cartItem.price * cartItem.quantity;
+                            //     totalAmount += itemTotal;
+                            //     totalItemCount += cartItem.quantity; // Accumulate the total quantity sold
+                            //     return `${cartItem.name} (Quantity: ${cartItem.quantity}): ₹${itemTotal.toFixed(2)}`;
+                            // }).join(', ');
                         }
                     });
     
                     // Clean up the final string
-                    itemsSold = itemsSold.slice(0, -2); // Remove trailing comma and space
-    
                     const currentTime = new Date(); // Get the current timestamp
                     const formattedCurrentTime = currentTime.toISOString(); // Format as ISO string
     
@@ -129,26 +124,6 @@ const Chatbox = () => {
     };
     
     
-    const insertPeopleCount = async (lastCount) => {
-        const timestamp = new Date().toISOString(); // Current timestamp in ISO format
-    
-        try {
-            const { data, error } = await supabase
-                .from('peopledata')
-                .insert([
-                    { lastCount, Timestamp: timestamp }
-                ]);
-    
-            if (error) throw error;
-    
-            return 'People count inserted successfully!';
-        } catch (error) {
-            console.error('Error inserting people count:', error);
-            return 'Error inserting people count.';
-        }
-    };
-    
-
     const handleOptionSelect = (option) => {
         const newMessage = { text: `You selected: ${options[option - 1]}`, sender: 'user' };
         setMessages((prev) => [...prev, newMessage]);
@@ -187,7 +162,7 @@ const Chatbox = () => {
                 return;
             } else {
                 const botResponse = {
-                    text: 'Sorry, I can’t understand. Please provide a valid date in YYYY-MM-DD format.',
+                    text: 'Sorry, I can\'t understand. Please provide a valid date in YYYY-MM-DD format.',
                     sender: 'bot',
                 };
                 setMessages((prev) => [...prev, botResponse]);

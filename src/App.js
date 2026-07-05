@@ -9,38 +9,41 @@ import CameraInterface from './pages/CameraInterface';
 import PeopleAnalysis from './pages/PeopleAnalysis';
 import QRScanner from './pages/QRScanner';
 import Checkout from './pages/Checkout';
-import PaymentDone from './pages/PaymentDone'; // Import PaymentDone
+import PaymentDone from './pages/PaymentDone'; 
 import ProtectedRoute from './components/ProtectedRoute'; 
-import StoreHeatmap from './pages/StoreHeatmap'; // Ensure this is imported
-
+import StoreHeatmap from './pages/StoreHeatmap'; 
 import GenerateQRCode from './pages/GenerateQRCode';
 import Chatbox from './pages/Chatbox';
-
 import './App.css'; 
-
-import supabase from './components/database';
 import Facial from './pages/facial';
 
 const App = () => {
-  
-  const [isAuthenticated, setIsAuthenticated] = useState(true); // Change this to manage authentication properly
+  const [isAuthenticated, setIsAuthenticated] = useState(false); 
+  const [isAdmin, setIsAdmin] = useState(false); 
 
-  const handleLogin = () => {
-    setIsAuthenticated(true);
+  const handleLogin = (credentials) => {
+    // Check for admin credentials
+    if (credentials.username === 'admin' && credentials.password === 'admin123') {
+      setIsAuthenticated(true);
+      setIsAdmin(true);
+    } else {
+      setIsAuthenticated(true);
+      setIsAdmin(false); // For non-admin users
+    }
   };
 
   const handleLogout = () => {
     setIsAuthenticated(false);
+    setIsAdmin(false);
   };
 
   return (
     <Router>
-      <Navbar onLogout={handleLogout} /> 
+      {isAuthenticated && isAdmin && <Navbar onLogout={handleLogout} />} 
+
       <div className="container">
         <Routes>
           <Route path="/" element={<Login onLogin={handleLogin} />} />
-          
-          {/* Protect the routes that need authentication */}
           <Route path="/home" element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <HomePage />
@@ -51,7 +54,7 @@ const App = () => {
               <Dashboard />
             </ProtectedRoute>
           } />
-           <Route path="/store-heatmap" element={
+          <Route path="/store-heatmap" element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <StoreHeatmap />
             </ProtectedRoute>
@@ -66,7 +69,6 @@ const App = () => {
               <PeopleAnalysis />
             </ProtectedRoute>
           } />
-        
           <Route path="/qr-scanner" element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <QRScanner />
@@ -78,7 +80,6 @@ const App = () => {
             </ProtectedRoute>
           } />
           <Route path="/generate-qr" element={<GenerateQRCode />} />
-
           <Route path="/payment-done" element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <PaymentDone />
@@ -87,10 +88,13 @@ const App = () => {
           <Route path="/face" element={<Facial/>}/>
         </Routes>
       </div>
-      {/* Chatbox Component */}
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', position: 'fixed', bottom: '20px', right: '20px' }}>
-        <Chatbox />
-      </div>
+
+      {isAuthenticated && (
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', position: 'fixed', bottom: '20px', right: '20px' }}>
+          <Chatbox />
+        </div>
+      )}
+
       <Footer />
     </Router>
   );

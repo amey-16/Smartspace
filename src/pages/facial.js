@@ -29,8 +29,6 @@ const Facial = () => {
     setStream(videoStream);
     VideoRef.current.srcObject = videoStream;
 
-    const ctx = canvasRef.current.getContext("2d");
-
     VideoRef.current.onloadedmetadata = () => {
       VideoRef.current.play();
       canvasRef.current.width = VideoRef.current.videoWidth;

@@ -11,7 +11,6 @@ const PeopleAnalysis = () => {
   const [finalMaleCount, setFinalMaleCount] = useState(0);
   const [finalFemaleCount, setFinalFemaleCount] = useState(0);
   const [mood, setMood] = useState('Neutral');
-  const [finalMood, setFinalMood] = useState('UNKNOWN');
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const mediaStreamRef = useRef(null);
@@ -74,7 +73,6 @@ const PeopleAnalysis = () => {
     // Update the final counts and mood
     setFinalMaleCount(totalMale);
     setFinalFemaleCount(totalFemale);
-    setFinalMood(mood);
     setSummaryVisible(true); // Show the summary after stopping the camera
   };
 

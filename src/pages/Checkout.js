@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, Button, Form, Alert } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import QRious from 'qrious';
@@ -12,21 +12,9 @@ const Checkout = () => {
   const [paymentDetails, setPaymentDetails] = useState({ name: '', cardNumber: '', expiry: '', paymentDate: '' }); // Add paymentDate
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [qrCodeUrl, setQrCodeUrl] = useState('');
-  const [isGPayScanned, setIsGPayScanned] = useState(false);
+  // const qrCodeUrl = ...
+  // const isGPayScanned = ...
   const [paymentDone, setPaymentDone] = useState(false);
-
-  useEffect(() => {
-    if (totalPrice > 0) {
-      const gPayLink = generateGPayLink();
-      const qr = new QRious({
-        value: gPayLink,
-        size: 128,
-      });
-      setQrCodeUrl(qr.toDataURL());
-      setIsGPayScanned(false);
-    }
-  }, [totalPrice]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -62,29 +50,21 @@ const Checkout = () => {
     }
   };
 
-  const handleGPay = () => {
-    if (isGPayScanned) {
-      setSuccessMessage('GPay payment successful!');
-      setErrorMessage('');
-      setPaymentDone(true);
-      
-      setTimeout(() => {
-        navigate('/payment-done', { state: { cart, totalPrice, paymentDetails } });
-      }, 2000);
-    } else {
-      setErrorMessage('Please scan the QR code before proceeding with GPay payment.');
-    }
-  };
-
-  const generateGPayLink = () => {
+  const generateGPayLink = useCallback(() => {
     return `upi://pay?pa=cecilia14062004@okaxis&pn=Cecilia%20Name&mc=1234&tid=transactionId&am=${totalPrice}&cu=INR&tn=Payment%20for%20Order`;
-  };
+  }, [totalPrice]);
 
-  const simulateQRCodeScan = () => {
-    setIsGPayScanned(true);
-    setSuccessMessage('QR code scanned successfully! You can now proceed with payment.');
-    setErrorMessage('');
-  };
+  useEffect(() => {
+    if (totalPrice > 0) {
+      const gPayLink = generateGPayLink();
+      const qr = new QRious({
+        value: gPayLink,
+        size: 128,
+      });
+      // setQrCodeUrl(qr.toDataURL());
+      // setIsGPayScanned(false);
+    }
+  }, [totalPrice, generateGPayLink]);
 
   return (
     <div className="checkout-container d-flex flex-column align-items-center" style={{ minHeight: '100vh' }}>

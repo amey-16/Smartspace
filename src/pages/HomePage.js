@@ -87,11 +87,13 @@ const HomePage = () => {
     });
 
     return () => {
-      featureRefs.current.forEach((feature) => {
+      const features = featureRefs.current;
+      const texts = textRefs.current;
+      features.forEach((feature) => {
         if (feature) observer.unobserve(feature);
       });
-      textRefs.current.forEach((text) => {
-        if (text) textObserver.unobserve(text); // Clean up observer
+      texts.forEach((text) => {
+        if (text) textObserver.unobserve(text);
       });
     };
   }, []);
